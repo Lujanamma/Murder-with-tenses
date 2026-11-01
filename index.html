@@ -3,424 +3,1969 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>Murder at Blackwood Manor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Murder at Blackwood Manor — Detective Training</title>
 
 <style>
-*{box-sizing:border-box}
-body{margin:0;padding:6px;background:#08040d;color:#e0d6f6;font-family:Arial,sans-serif;min-height:100vh;display:flex;justify-content:center;align-items:center}
-#game-container{position:relative;width:100%;max-width:750px;height:94vh;height:94dvh;max-height:800px;min-height:450px;background:linear-gradient(#180e29,#05020a);border:3px solid #ff7700;border-radius:16px;box-shadow:0 0 25px #ff770055;display:flex;flex-direction:column;overflow:hidden}
-#ui-bar{display:flex;justify-content:space-around;gap:4px;flex-wrap:wrap;background:#08040d;padding:10px 4px;border-bottom:2px solid #ff7700;color:#ffaa00;font-size:12px;font-weight:bold}
-#stage-header{text-align:center;padding:10px 6px}
-#stage-header h2{font-size:18px;color:#ff7700;margin:0 0 5px}
-#stage-header p{font-size:12px;color:#bfa8e6;margin:0}
-#content-area{flex:1;min-height:0;overflow-y:auto;padding:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
-.screen{position:absolute;inset:0;z-index:20;background:rgba(10,5,20,.98);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:18px;overflow-y:auto}
-.screen h1{color:#ff7700;font-size:25px;text-shadow:0 0 10px #ff7700;margin:8px 0}
-.screen p{font-size:14px;line-height:1.5;max-width:540px;margin:7px 0}
-.btn{display:inline-block;background:#ff7700;color:#000;border:0;border-radius:30px;padding:14px 22px;font-size:17px;font-weight:bold;cursor:pointer;touch-action:manipulation;position:relative;z-index:30;margin:10px 0;min-height:48px}
-.btn:active{background:#ffe600;transform:scale(.98)}
-.card{background:#1e1232;border:2px solid #9d4edd;border-radius:12px;padding:14px;width:100%;max-width:600px;text-align:center}
-.card h3{color:#ffaa00;font-size:17px;margin:5px}
-.card p{font-size:14px;line-height:1.5}
-.quote{background:#09232b;color:#00f0ff;border-left:3px solid #00f0ff;padding:10px;margin:10px 0;text-align:left;font-size:14px;line-height:1.4}
-.selection-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;max-width:600px}
-.grid-item{background:#2d1450;border:2px solid #ff7700;border-radius:10px;padding:12px 4px;text-align:center;cursor:pointer;touch-action:manipulation;overflow-wrap:anywhere}
-.grid-item:active{background:#583078}
-.grid-item.completed{border-color:#34a853;opacity:.65}
-.grid-item h4{font-size:12px;color:#ffe600;margin:5px 0}
-.grid-item span{font-size:11px;color:#d6c6f5}
-.icon-emoji{font-size:27px}
-.options-grid{display:flex;flex-direction:column;gap:8px;width:100%;max-width:600px}
-.opt-btn{width:100%;padding:13px;background:#2b1647;color:#fff;border:2px solid #7b2cbf;border-radius:8px;text-align:left;font-size:14px;cursor:pointer;touch-action:manipulation;overflow-wrap:anywhere}
-.opt-btn:active{background:#ff7700;color:#000}
-.stat-box{background:#292039;border-radius:8px;padding:10px;margin:4px}
-.notice{background:#1a1c23;border:2px dashed #34a853;padding:12px;border-radius:10px;margin:10px 0;font-size:13px}
-#js-error{display:none;background:#500;color:white;padding:12px;margin:10px;border-radius:8px}
-@media(max-width:420px){#ui-bar{font-size:10px}#stage-header h2{font-size:16px}.grid-item{padding:9px 2px}.grid-item h4{font-size:10px}.grid-item span{font-size:9px}.screen{padding:12px}.screen h1{font-size:22px}}
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Playfair+Display:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&display=swap');
+
+:root {
+  --ink:#10141a;
+  --panel:#171e27;
+  --panel2:#202a35;
+  --line:#465362;
+  --gold:#d6ad69;
+  --cream:#f0e7d5;
+  --muted:#a8b1bb;
+  --red:#bd5b54;
+  --green:#7ea58b;
+}
+
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  background:radial-gradient(ellipse at 50% 0%,#26313a 0,#11171e 48%,#090d12 100%);
+  color:var(--cream);
+  font-family:'Source Sans 3',sans-serif;
+  min-height:100vh;
+  padding:18px;
+}
+
+button { font:inherit; cursor:pointer; }
+button:focus-visible {
+  outline:3px solid var(--gold);
+  outline-offset:3px;
+}
+
+#app {
+  max-width:1120px;
+  min-height:calc(100vh - 36px);
+  margin:auto;
+  border:1px solid #65717c;
+  background:#111820;
+  box-shadow:0 24px 80px #000a;
+  display:flex;
+  flex-direction:column;
+  position:relative;
+  overflow:hidden;
+}
+
+.topline {
+  height:5px;
+  background:linear-gradient(90deg,#6e4830,var(--gold),#6e4830);
+}
+
+.masthead {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  padding:14px 22px;
+  border-bottom:1px solid var(--line);
+  background:#10161d;
+}
+
+.brand {
+  font:700 13px 'DM Mono',monospace;
+  letter-spacing:.16em;
+  color:var(--gold);
+  text-transform:uppercase;
+}
+
+.credit {
+  font:11px 'DM Mono',monospace;
+  color:#929da7;
+  text-align:right;
+}
+
+.stats {
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  padding:10px 20px;
+  background:#0d1319;
+  border-bottom:1px solid #303b47;
+}
+
+.stat {
+  font:11px 'DM Mono',monospace;
+  color:var(--muted);
+  padding:6px 10px;
+  border:1px solid #35414c;
+  background:#151e27;
+}
+
+.stat b { color:var(--gold); font-weight:500; }
+
+main {
+  flex:1;
+  display:grid;
+  grid-template-columns:245px 1fr;
+  min-height:620px;
+}
+
+.sidebar {
+  padding:20px 16px;
+  background:#131b23;
+  border-right:1px solid var(--line);
+}
+
+.case-label {
+  font:10px 'DM Mono',monospace;
+  color:var(--gold);
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  margin-bottom:8px;
+}
+
+.sidebar h2 {
+  font:700 23px 'Playfair Display',serif;
+  margin:0 0 8px;
+}
+
+.sidebar p {
+  font-size:13px;
+  color:var(--muted);
+  line-height:1.5;
+  margin:0 0 18px;
+}
+
+.nav { display:grid; gap:7px; }
+
+.nav button {
+  background:#1a242e;
+  color:#cbd1d6;
+  border:1px solid #35414d;
+  text-align:left;
+  padding:10px 11px;
+  font-size:13px;
+}
+
+.nav button.active {
+  border-color:var(--gold);
+  color:var(--gold);
+  background:#29271f;
+}
+
+.nav button:disabled {
+  opacity:.35;
+  cursor:not-allowed;
+}
+
+.sidebar-note {
+  margin-top:22px;
+  padding:12px;
+  border-left:2px solid var(--gold);
+  background:#1a222a;
+  color:#aeb8c1;
+  font-size:12px;
+  line-height:1.5;
+}
+
+#view {
+  padding:24px;
+  min-width:0;
+  overflow-y:auto;
+}
+
+.eyebrow {
+  font:10px 'DM Mono',monospace;
+  letter-spacing:.17em;
+  color:var(--gold);
+  text-transform:uppercase;
+}
+
+h1,h2,h3 { font-family:'Playfair Display',serif; }
+
+h1 {
+  font-size:clamp(30px,5vw,52px);
+  line-height:1.06;
+  margin:10px 0 12px;
+}
+
+h2 { font-size:28px; margin:4px 0 10px; }
+h3 { font-size:20px; margin:0 0 8px; }
+
+.lead {
+  max-width:760px;
+  color:#c3cbd1;
+  font-size:16px;
+  line-height:1.65;
+}
+
+.rule {
+  height:1px;
+  background:linear-gradient(90deg,var(--gold),transparent);
+  margin:20px 0;
+}
+
+.btn {
+  border:1px solid var(--gold);
+  background:var(--gold);
+  color:#15191d;
+  padding:11px 17px;
+  font-weight:700;
+  letter-spacing:.02em;
+}
+
+.btn.secondary {
+  background:transparent;
+  color:var(--cream);
+  border-color:#65717c;
+}
+
+.btn.danger {
+  background:#512c2a;
+  border-color:#a85c55;
+  color:#ffe8df;
+}
+
+.btn:disabled { opacity:.4; cursor:not-allowed; }
+
+.actions {
+  display:flex;
+  gap:9px;
+  flex-wrap:wrap;
+  margin-top:17px;
+}
+
+.scene {
+  position:relative;
+  min-height:235px;
+  background:linear-gradient(110deg,#202b32,#101820);
+  border:1px solid #4d5962;
+  overflow:hidden;
+  margin:18px 0;
+}
+
+.scene:after {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(90deg,#10182022,#10182000 50%,#10182077);
+  pointer-events:none;
+}
+
+.scene svg {
+  display:block;
+  width:100%;
+  height:235px;
+}
+
+.scene-caption {
+  position:absolute;
+  left:15px;
+  bottom:12px;
+  z-index:1;
+  font:10px 'DM Mono',monospace;
+  letter-spacing:.12em;
+  color:#e3c58f;
+  text-transform:uppercase;
+  text-shadow:0 2px 5px #000;
+}
+
+.paper {
+  background:#e8dfca;
+  color:#27251f;
+  padding:17px 19px;
+  box-shadow:3px 4px 0 #0005;
+  max-width:760px;
+  transform:rotate(-.3deg);
+  margin:15px 0;
+}
+
+.paper .stamp {
+  font:10px 'DM Mono',monospace;
+  color:#8e3d35;
+  letter-spacing:.12em;
+  border:1px solid #a35b4d;
+  display:inline-block;
+  padding:4px 7px;
+  transform:rotate(-3deg);
+}
+
+.paper p { line-height:1.55; }
+
+.grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(205px,1fr));
+  gap:12px;
+  margin-top:16px;
+}
+
+.tile {
+  background:#1a242e;
+  border:1px solid #3b4854;
+  text-align:left;
+  color:var(--cream);
+  padding:0;
+  min-width:0;
+  transition:.15s;
+}
+
+.tile:hover {
+  border-color:var(--gold);
+  transform:translateY(-2px);
+}
+
+.tile:disabled {
+  opacity:.5;
+  cursor:default;
+  transform:none;
+}
+
+.tile-art {
+  height:125px;
+  background:linear-gradient(135deg,#28343b,#10171e);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border-bottom:1px solid #3b4854;
+}
+
+.tile-art svg { height:115px; width:100%; }
+
+.tile-copy { padding:12px; }
+
+.tile-copy strong {
+  display:block;
+  font:600 17px 'Playfair Display',serif;
+  margin-bottom:4px;
+}
+
+.tile-copy small {
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.4;
+  display:block;
+}
+
+.tag {
+  display:inline-block;
+  margin-top:9px;
+  color:var(--gold);
+  font:9px 'DM Mono',monospace;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+}
+
+.person {
+  display:grid;
+  grid-template-columns:190px 1fr;
+  gap:18px;
+  background:#19232c;
+  border:1px solid #46525e;
+  padding:16px;
+  margin:15px 0;
+}
+
+.portrait {
+  background:linear-gradient(145deg,#33404a,#111820);
+  min-height:210px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.portrait svg { width:100%; max-height:230px; }
+
+.person-meta {
+  font:10px 'DM Mono',monospace;
+  color:var(--gold);
+  letter-spacing:.12em;
+  text-transform:uppercase;
+}
+
+.person p { color:#c0c9d0; line-height:1.55; }
+
+.dialogue {
+  background:#0c141b;
+  border-left:3px solid var(--gold);
+  padding:15px 17px;
+  margin:14px 0;
+  color:#e5dfd1;
+  font-size:16px;
+  line-height:1.65;
+}
+
+.dialogue .speaker {
+  font:10px 'DM Mono',monospace;
+  color:var(--gold);
+  display:block;
+  margin-bottom:7px;
+  letter-spacing:.12em;
+}
+
+.question { font-size:18px; line-height:1.5; margin:16px 0; }
+
+.options {
+  display:grid;
+  gap:9px;
+  margin:14px 0;
+}
+
+.option {
+  padding:12px 14px;
+  text-align:left;
+  background:#202b35;
+  color:#e9e4d9;
+  border:1px solid #53616d;
+  line-height:1.45;
+}
+
+.option:hover {
+  border-color:var(--gold);
+  background:#2a3034;
+}
+
+.option:disabled { opacity:.6; cursor:default; }
+
+.feedback {
+  padding:12px 14px;
+  margin-top:12px;
+  border:1px solid var(--line);
+  background:#19232b;
+  line-height:1.5;
+}
+
+.feedback.good { border-color:#648e72; color:#c4e0c9; }
+.feedback.bad { border-color:#a85c55; color:#f0c3bd; }
+
+.clue-row {
+  display:flex;
+  gap:10px;
+  align-items:flex-start;
+  padding:12px 0;
+  border-bottom:1px solid #35414b;
+}
+
+.clue-mark {
+  font:18px 'DM Mono',monospace;
+  color:var(--gold);
+  min-width:25px;
+}
+
+.clue-row strong { display:block; }
+.clue-row small { color:var(--muted); }
+
+.badge {
+  font:9px 'DM Mono',monospace;
+  color:var(--gold);
+  border:1px solid #6b5c43;
+  padding:3px 6px;
+  margin-left:6px;
+}
+
+.notice {
+  padding:13px 15px;
+  background:#24251f;
+  border-left:3px solid var(--gold);
+  color:#d7cfbd;
+  line-height:1.5;
+  margin:14px 0;
+}
+
+.hidden { display:none!important; }
+
+.footer {
+  border-top:1px solid var(--line);
+  padding:10px 20px;
+  color:#7f8a94;
+  font:10px 'DM Mono',monospace;
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+}
+
+#toast {
+  position:fixed;
+  bottom:18px;
+  left:50%;
+  transform:translateX(-50%);
+  background:#e8dfca;
+  color:#161a1e;
+  padding:10px 16px;
+  box-shadow:0 5px 22px #0009;
+  z-index:10;
+  font-weight:700;
+  display:none;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media(max-width:720px) {
+  body { padding:0; }
+  #app { min-height:100vh; border:0; }
+  main { grid-template-columns:1fr; }
+  .sidebar {
+    border-right:0;
+    border-bottom:1px solid var(--line);
+    padding:13px 15px;
+  }
+  .sidebar h2 { font-size:18px; }
+  .sidebar p,.sidebar-note { display:none; }
+  .nav { grid-template-columns:repeat(3,1fr); }
+  .nav button {
+    font-size:11px;
+    padding:8px 5px;
+    text-align:center;
+  }
+  #view { padding:18px 15px; }
+  .person { grid-template-columns:115px 1fr; padding:10px; gap:12px; }
+  .portrait { min-height:150px; }
+  .portrait svg { max-height:165px; }
+  .footer { font-size:9px; }
+}
+
+@media(max-width:520px) {
+  .masthead { padding:12px; gap:8px; }
+  .brand { font-size:10px; letter-spacing:.08em; }
+  .credit { font-size:9px; }
+  .stats { padding:8px; gap:5px; }
+  .stat { font-size:9px; padding:5px 6px; }
+  #view { padding:15px 12px; }
+  .person { grid-template-columns:1fr; }
+  .portrait { min-height:170px; }
+  .portrait svg { max-height:180px; }
+  .scene,.scene svg { min-height:170px; height:170px; }
+  .grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .tile-copy { padding:9px; }
+  .tile-copy strong { font-size:14px; }
+  .tile-copy small { font-size:11px; }
+  .tile-art { height:95px; }
+  .tile-art svg { height:90px; }
+  .option { padding:11px; font-size:14px; }
+  .paper { padding:13px; }
+  .footer { flex-direction:column; text-align:center; }
+  .actions .btn { flex:1 1 100%; }
+}
+
+@media(max-width:350px) {
+  .grid { grid-template-columns:1fr; }
+  .stats { justify-content:center; }
+}
 </style>
 </head>
+
 <body>
+<div id="app">
+  <div class="topline"></div>
 
-<div id="game-container">
-
-  <div id="ui-bar">
-    <div>⏱️ <span id="timer-display">00:00</span></div>
-    <div>🏰 Floor: <span id="floor-display">1/3</span></div>
-    <div>🔍 Progress: <span id="progress-display">0/19</span></div>
-    <div>❌ Errors: <span id="errors-display">0</span></div>
-  </div>
-
-  <header id="stage-header">
-    <h2 id="stage-title">Floor 1: Main Hall &amp; Library</h2>
-    <p id="stage-desc">Inspect clues and question witnesses to solve the mystery.</p>
+  <header class="masthead">
+    <div class="brand">Blackwood County · Cold Case Division</div>
+    <div class="credit">
+      AN INTERACTIVE ENGLISH MYSTERY<br>
+      Made by the Teacher Sofía Bonatti
+    </div>
   </header>
 
-  <div id="content-area"></div>
-  <div id="js-error"></div>
-
-  <div id="start-screen" class="screen">
-    <div style="font-size:52px">🏰🎃</div>
-    <h1>Murder at Blackwood Manor</h1>
-    <p>Lord Blackwood was attacked on Halloween! Explore <b>3 floors</b> of the haunted mansion, inspect 9 clues, interrogate 9 suspects, and make the final accusation.</p>
-    <p>⚠️ <b>Grammar Mastery:</b> Solve 19 grammar challenges across English verb tenses.</p>
-
-    <button id="start-button" class="btn" type="button" onclick="startGame()">
-      Start 3-Floor Investigation
-    </button>
-    <p id="start-status" aria-live="polite"></p>
+  <div class="stats">
+    <div class="stat">CASE <b>BW-031</b></div>
+    <div class="stat">EVIDENCE <b id="evidenceCount">0 / 6</b></div>
+    <div class="stat">INTERVIEWS <b id="interviewCount">0 / 5</b></div>
+    <div class="stat">MISTAKES <b id="mistakes">0</b></div>
+    <div class="stat">TIME <b id="timer">00:00</b></div>
+    <button class="btn secondary" id="soundBtn" style="margin-left:auto;padding:5px 9px;font-size:11px">Sound: Off</button>
   </div>
 
-  <div id="win-screen" class="screen" style="display:none">
-    <div style="font-size:52px">🎉🏆</div>
-    <h1 style="color:#34a853">Master Detective!</h1>
-    <p>You investigated all 3 floors, solved all 19 mysteries, and arrested the culprit!</p>
-    <div style="display:flex;justify-content:center;flex-wrap:wrap">
-      <div class="stat-box">⏱️ Total Time: <b id="final-time">00:00</b></div>
-      <div class="stat-box">❌ Total Errors: <b id="final-errors">0</b></div>
-    </div>
-    <div class="notice">📸 <b>STUDENT INSTRUCTION!</b><br>Take a screenshot of this final screen and upload it to Google Classroom.</div>
-    <button class="btn" type="button" onclick="resetGame()">Play Again</button>
-  </div>
+  <main>
+    <aside class="sidebar">
+      <div class="case-label">Active investigation</div>
+      <h2>The Blackwood Affair</h2>
+      <p>A storm. A locked room. Five people with five different stories. One timeline that cannot be true.</p>
 
+      <nav class="nav">
+        <button id="navBrief" class="active" onclick="showView('brief')">01 · Case file</button>
+        <button id="navExplore" onclick="showView('explore')" disabled>02 · Manor</button>
+        <button id="navEvidence" onclick="showView('evidence')" disabled>03 · Evidence board</button>
+      </nav>
+
+      <div class="sidebar-note">
+        DETECTIVE'S NOTE<br>
+        Listen carefully to the tense a witness uses. The time of an action can be more important than the action itself.
+      </div>
+    </aside>
+
+    <section id="view" aria-live="polite"></section>
+  </main>
+
+  <footer class="footer">
+    <span>BLACKWOOD POLICE · TRAINING SIMULATION</span>
+    <span>READ THE TESTIMONY. CHECK THE TIMELINE. TRUST THE EVIDENCE.</span>
+  </footer>
 </div>
 
-<script>
-/* All functions are in a regular browser script, not a module. */
+<div id="toast"></div>
 
-var floors = [
-{
-name:"Floor 1: Main Hall & Library",
-clues:[
-["Secret Diary","📜","Complete with the correct Past Perfect structure:","By 8 PM, Lord Blackwood ________ the safe.",["had already opened","has already opened","was already opening"],0],
-["Broken Clock","⏱️","Select Past Continuous for simultaneous actions:","While the guests ________, the lights failed.",["were dancing","have danced","are dancing"],0],
-["Crystal Ball","🔮","Identify the Future Continuous interrogative form:","A crystal message asks about midnight.",["Will you be casting spells?","Are you cast spells?","Have you casted spells?"],0]
-],
-suspects:[
-["Count Vladimir","🧛‍♂️","Select the correct Past Continuous form:","At 9 PM, I ________ juice in the parlor!",["was drinking","dranked","have drunk"],0],
-["Lady Morgana","🧙‍♀️","Complete the Present Perfect interrogative:","________ any dark potions since last year?",["Have I brewed","Did I brewed","Was I brewing"],0],
-["Sir Alistair","👻","Select the correct Past Continuous verb:","I ________ floating when I heard the scream.",["was","were","had been not"],0]
-]
-},
-{
-name:"Floor 2: Laboratory & Conservatory",
-clues:[
-["Poison Vial","🧪","Choose the Present Perfect Continuous form:","Someone ________ poison here for hours.",["has been mixing","is mix","had mix"],0],
-["Rusty Key","🗝️","Identify the Past Simple negative form:","The butler ________ the door last night.",["did not lock","didn't locked","has not locked"],0],
-["Fur Sample","🐺","Select the Future Perfect affirmative form:","By tomorrow, the wolf ________ into the woods.",["will have escaped","has escaped","will escaping"],0]
-],
-suspects:[
-["Garrick Werewolf","🐺","Complete with Past Simple negative:","I ________ anything suspicious near the greenhouse!",["did not see","haven't saw","was not see"],0],
-["Dr. Frankenstein","🧟","Formulate a Past Continuous question:","What ________ at 10 PM yesterday?",["were you doing","did you doing","have you done"],0],
-["Phantom Cellist","🎻","Select the Past Perfect Continuous form:","I ________ the piano for 3 hours before dinner.",["had been playing","have played","was play"],0]
-]
-},
-{
-name:"Floor 3: Dungeon & Secret Passage",
-clues:[
-["Old Map","🗺️","Select the First Conditional structure:","If you ________ the red button, the secret door will open.",["press","will press","pressed"],0],
-["Dark Mirror","🪞","Choose the correct Used to structure:","Lord Blackwood ________ live in this room.",["used to","use to","was used"],0],
-["Hourglass","⏳","Formulate the Future Going to interrogative:","________ investigate the dungeon next?",["Are you going to","Will you going to","Do you go to"],0]
-],
-suspects:[
-["Shadow Goblin","👺","Select Present Perfect affirmative with never:","I ________ never stolen any gold in my life!",["have","did","was"],0],
-["Banshee Queen","👰‍♀️","Complete the Third Conditional form:","If I had seen the killer, I ________ the police!",["would have called","will call","would call"],0],
-["Gargoyle Guard","🗿","Complete with Present Perfect to express duration:","I ________ on this wall since 1850.",["have stood","stood","am standing"],0]
-]
-}
+<script>
+const $ = id => document.getElementById(id);
+
+let state = {
+  started:false,
+  view:'brief',
+  clues:[],
+  interviews:[],
+  mistakes:0,
+  seconds:0,
+  timer:null,
+  unlocked:false,
+  flags:{},
+  sound:false,
+  audio:null,
+  finalTried:false,
+  musicInterval:null,
+  musicNodes:[]
+};
+
+const suspects = [
+  {
+    id:'edith',
+    name:'Edith Vale',
+    role:'Housekeeper',
+    desc:'In charge of the keys and the household schedule.',
+    look:'A precise woman who notices every detail.',
+    line:'I was in the kitchen when the storm knocked out the lights. I had finished serving dinner before nine.',
+    svg:'edith'
+  },
+  {
+    id:'miles',
+    name:'Dr. Miles Reed',
+    role:'Family physician',
+    desc:'Had access to Lord Blackwood’s medicine cabinet.',
+    look:'A tired doctor with ink on his cuffs.',
+    line:'I was examining Lord Blackwood at 8:40. He was already asleep when I left the room.',
+    svg:'miles'
+  },
+  {
+    id:'clara',
+    name:'Clara Blackwood',
+    role:'Niece',
+    desc:'The only family member staying at the manor that week.',
+    look:'Composed, guarded, and clearly upset.',
+    line:'I had gone to the music room before the clock struck nine. I heard someone running upstairs.',
+    svg:'clara'
+  },
+  {
+    id:'jonas',
+    name:'Jonas Pike',
+    role:'Gardener',
+    desc:'Was working near the conservatory during the storm.',
+    look:'A broad-shouldered man with muddy boots.',
+    line:'I was outside until the rain became too heavy. I didn’t enter the house that evening.',
+    svg:'jonas'
+  },
+  {
+    id:'edwin',
+    name:'Edwin Shaw',
+    role:'Butler',
+    desc:'Managed the study, the private staircase and the master key.',
+    look:'Quiet, formal, and difficult to read.',
+    line:'I had locked the study at 8:30. After that, I was polishing silver in the dining room.',
+    svg:'edwin'
+  }
 ];
 
-var finalQuestion = {
-title:"⚖️ Final Accusation Challenge",
-desc:"Choose the correct Past Perfect Continuous question to arrest the culprit.",
-quote:"Accusation question:",
-options:[
-["Why had you been hiding the potion before the crime occurred?",true],
-["Why was you hide the potion before the crime occurred?",false],
-["Why have you hide the potion before the crime occurred?",false]
-]
+const clues = [
+  {
+    id:'clock',
+    title:'The stopped clock',
+    place:'Main hall',
+    type:'Timeline',
+    desc:'The grandfather clock stopped at 9:05. Its glass is cracked from the inside.',
+    fact:'The clock stopped at 9:05, but the damage was caused after the lights went out.',
+    q:'The report says: “The clock ________ at 9:05, while the storm was getting stronger.” Which tense describes the event in progress?',
+    opts:['was stopping','has stopped','had stop'],
+    correct:0,
+    why:'Past Continuous describes the background action in progress. The clock was stopping as the storm intensified.'
+  },
+  {
+    id:'mud',
+    title:'Wet footprints',
+    place:'Study corridor',
+    type:'Physical evidence',
+    desc:'A trail of wet shoeprints leads from the private staircase to the study. The prints are narrow and have a smooth heel.',
+    fact:'The footprints lead toward the study, not away from it.',
+    q:'The detective’s note reads: “Someone ________ through this corridor during the blackout.”',
+    opts:['has walked','was walking','had walk'],
+    correct:1,
+    why:'Past Continuous places the movement in progress at the time of the blackout.'
+  },
+  {
+    id:'letter',
+    title:'A torn letter',
+    place:'Library',
+    type:'Document',
+    desc:'A torn note is hidden inside a book. The ink is still dark and the paper is dated that evening.',
+    fact:'The note reads: “By the time you arrive, I ________ the account book.”',
+    q:'Choose the correct verb phrase to complete the note.',
+    opts:['will have hidden','will hiding','have hide'],
+    correct:0,
+    why:'Future Perfect describes an action that will be completed before a future moment.'
+  },
+  {
+    id:'medicine',
+    title:'Medicine bottle',
+    place:'Doctor’s room',
+    type:'Forensic report',
+    desc:'A bottle is missing its label. The residue suggests it was prepared recently.',
+    fact:'The lab report says the mixture has been prepared repeatedly over several hours.',
+    q:'“Someone ________ the medicine for hours before the alarm.”',
+    opts:['has been preparing','had been preparing','is preparing'],
+    correct:1,
+    why:'Past Perfect Continuous emphasizes duration before another past event.'
+  },
+  {
+    id:'key',
+    title:'The master key',
+    place:'Butler’s pantry',
+    type:'Object',
+    desc:'A clean key-shaped space is visible in the dust. The master key is missing.',
+    fact:'The key was not in its hook when the police arrived.',
+    q:'Edith’s statement: “Edwin ________ the master key yesterday; I saw it in his hand.”',
+    opts:['has taken','had took','took'],
+    correct:2,
+    why:'Past Simple is used for a finished action at a definite past time: yesterday.'
+  },
+  {
+    id:'ledger',
+    title:'The account book',
+    place:'Study',
+    type:'Important document',
+    desc:'A page has been removed from the account book. A faint impression remains on the sheet beneath it.',
+    fact:'The impression reads: “I have never changed the figures.” The handwriting matches a note found in Edwin’s desk.',
+    q:'Which sentence correctly reports an experience continuing up to now?',
+    opts:['I never changed the figures.','I have never changed the figures.','I had never change the figures.'],
+    correct:1,
+    why:'Present Perfect connects a past experience with the present.'
+  }
+];
+
+const interviews = {
+  edith:{
+    prompt:'You said you were in the kitchen. What happened before the lights went out?',
+    q:'Choose the question that correctly asks about an earlier completed action.',
+    opts:[
+      'Had you served dinner before the blackout?',
+      'Have you serve dinner before the blackout?',
+      'Were you serve dinner before the blackout?'
+    ],
+    correct:0,
+    why:'Past Perfect asks about an action completed before another past event.',
+    extra:'Edith confirms she served dinner at 8:20. She says Edwin collected the master key just after that.'
+  },
+  miles:{
+    prompt:'Doctor Reed, you said Lord Blackwood was asleep. What were you doing at 8:40?',
+    q:'Complete the doctor’s answer: “At 8:40, I ________ his pulse.”',
+    opts:['was checking','have checked','had check'],
+    correct:0,
+    why:'Past Continuous describes an action in progress at a specific time in the past.',
+    extra:'The doctor’s medical bag was logged at the front entrance at 8:35. His account is consistent so far.'
+  },
+  clara:{
+    prompt:'You heard someone running upstairs. Did you see anyone?',
+    q:'Clara says: “I ________ anyone in the corridor that night.” Choose the correct negative.',
+    opts:['didn’t saw','haven’t seen','didn’t see'],
+    correct:2,
+    why:'Past Simple negative uses did not + base verb.',
+    extra:'Clara admits she argued with her uncle earlier, but says she left the study before 8:30.'
+  },
+  jonas:{
+    prompt:'You were outside during the storm. How long had you been working there?',
+    q:'Choose the correct form: “I ________ in the greenhouse for two hours before the storm.”',
+    opts:['had been working','have been work','was worked'],
+    correct:0,
+    why:'Past Perfect Continuous expresses duration before a past reference point.',
+    extra:'Jonas says he saw a figure enter through the side door at about 8:50, but could not identify the person.'
+  },
+  edwin:{
+    prompt:'You said you locked the study at 8:30. Did you return there later?',
+    q:'The detective asks: “Why ________ near the study after you had locked it?”',
+    opts:['were you standing','have you stood','did you standing'],
+    correct:0,
+    why:'Past Continuous asks about an action in progress at a past moment.',
+    extra:'Edwin says he never returned. However, the wet footprints and the master key contradict his statement.'
+  }
 };
 
-var floorIndex = 0;
-var phase = "clues";
-var doneClues = [];
-var doneSuspects = [];
-var errors = 0;
-var completed = 0;
-var startedAt = 0;
-var timer = null;
-var questionOpen = false;
 
-/* START GAME: directly called by the start button */
+/* CHARACTER ART */
 
-function startGame() {
-  try {
-    stopTimer();
+function portrait(kind) {
+  let hair='#252329',skin='#c58f70',coat='#263844',extra='';
 
-    floorIndex = 0;
-    phase = "clues";
-    doneClues = [];
-    doneSuspects = [];
-    errors = 0;
-    completed = 0;
-    questionOpen = false;
-
-    document.getElementById("start-screen").style.display = "none";
-    document.getElementById("win-screen").style.display = "none";
-    document.getElementById("js-error").style.display = "none";
-
-    document.getElementById("timer-display").textContent = "00:00";
-    document.getElementById("floor-display").textContent = "1/3";
-    document.getElementById("progress-display").textContent = "0/19";
-    document.getElementById("errors-display").textContent = "0";
-
-    document.getElementById("game-container").style.borderColor = "#ff7700";
-
-    startedAt = Date.now();
-    timer = setInterval(updateTimer, 1000);
-
-    renderPhase();
-  } catch (e) {
-    showError(e);
+  if(kind==='edith') {
+    hair='#b7a17e';
+    coat='#38434a';
+    extra='<path d="M62 69 Q100 12 138 69" fill="none" stroke="#d7c6a2" stroke-width="8"/>';
   }
-}
 
-function resetGame() {
-  stopTimer();
-  document.getElementById("win-screen").style.display = "none";
-  document.getElementById("content-area").innerHTML = "";
-  document.getElementById("timer-display").textContent = "00:00";
-  document.getElementById("start-status").textContent = "";
-  document.getElementById("start-screen").style.display = "flex";
-}
-
-function stopTimer() {
-  if (timer !== null) {
-    clearInterval(timer);
-    timer = null;
+  if(kind==='miles') {
+    hair='#4c3932';
+    skin='#c99579';
+    coat='#344b5b';
+    extra='<path d="M69 101 L90 112 L111 101" fill="none" stroke="#d8d6cf" stroke-width="5"/>';
   }
-}
 
-function updateTimer() {
-  var seconds = Math.floor((Date.now() - startedAt) / 1000);
-  var mm = String(Math.floor(seconds / 60)).padStart(2,"0");
-  var ss = String(seconds % 60).padStart(2,"0");
-  document.getElementById("timer-display").textContent = mm + ":" + ss;
-}
-
-function showError(e) {
-  var panel = document.getElementById("js-error");
-  panel.style.display = "block";
-  panel.textContent = "Game error: " + (e && e.message ? e.message : e);
-  document.getElementById("start-screen").style.display = "flex";
-  document.getElementById("start-status").textContent =
-    "The game could not start. Please check the error message above.";
-}
-
-function renderPhase() {
-  var content = document.getElementById("content-area");
-  content.innerHTML = "";
-  questionOpen = false;
-
-  var floor = floors[floorIndex];
-  document.getElementById("floor-display").textContent =
-    (floorIndex + 1) + "/3";
-  document.getElementById("stage-title").textContent = floor.name;
-
-  if (phase === "clues") {
-    document.getElementById("stage-desc").textContent =
-      "Inspect all 3 clues to collect evidence.";
-
-    var grid = document.createElement("div");
-    grid.className = "selection-grid";
-
-    floor.clues.forEach(function(item, i) {
-      var finished = doneClues.indexOf(i) !== -1;
-      var tile = document.createElement("div");
-      tile.className = "grid-item" + (finished ? " completed" : "");
-      tile.innerHTML =
-        '<div class="icon-emoji">' + item[1] + '</div>' +
-        '<h4>' + item[0] + '</h4>' +
-        '<span>' + (finished ? "✅ Solved" : "🔍 Inspect") + '</span>';
-
-      if (!finished) {
-        tile.onclick = function() { openQuestion("clues", i); };
-      }
-      grid.appendChild(tile);
-    });
-
-    content.appendChild(grid);
-
-    if (doneClues.length === floor.clues.length) {
-      phase = "suspects";
-      renderPhase();
-    }
-
-  } else if (phase === "suspects") {
-    document.getElementById("stage-desc").textContent =
-      "Interrogate all 3 suspects on this floor.";
-
-    var grid2 = document.createElement("div");
-    grid2.className = "selection-grid";
-
-    floor.suspects.forEach(function(item, i) {
-      var finished = doneSuspects.indexOf(i) !== -1;
-      var tile = document.createElement("div");
-      tile.className = "grid-item" + (finished ? " completed" : "");
-      tile.innerHTML =
-        '<div class="icon-emoji">' + item[1] + '</div>' +
-        '<h4>' + item[0] + '</h4>' +
-        '<span>' + (finished ? "✅ Questioned" : "🗣️ Interrogate") + '</span>';
-
-      if (!finished) {
-        tile.onclick = function() { openQuestion("suspects", i); };
-      }
-      grid2.appendChild(tile);
-    });
-
-    content.appendChild(grid2);
-
-    if (doneSuspects.length === floor.suspects.length) {
-      if (floorIndex < floors.length - 1) {
-        floorIndex++;
-        phase = "clues";
-        doneClues = [];
-        doneSuspects = [];
-        renderPhase();
-      } else {
-        phase = "final";
-        renderPhase();
-      }
-    }
-
-  } else if (phase === "final") {
-    document.getElementById("stage-title").textContent = "Final Trial";
-    document.getElementById("stage-desc").textContent =
-      "Make your accusation and arrest the killer.";
-
-    var card = document.createElement("div");
-    card.className = "card";
-    card.innerHTML = "<h3>" + finalQuestion.title + "</h3>" +
-      "<p>" + finalQuestion.desc + "</p>" +
-      '<div class="quote">' + finalQuestion.quote + "</div>";
-    content.appendChild(card);
-
-    var options = document.createElement("div");
-    options.className = "options-grid";
-
-    finalQuestion.options.forEach(function(opt) {
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "opt-btn";
-      btn.textContent = opt[0];
-      btn.onclick = function() { checkAnswer(opt[1], "final", 0); };
-      options.appendChild(btn);
-    });
-
-    content.appendChild(options);
+  if(kind==='clara') {
+    hair='#3a2525';
+    skin='#d9a88a';
+    coat='#553b48';
+    extra='<path d="M55 80 Q52 20 100 20 Q148 20 145 83 Q130 47 100 49 Q72 49 55 80" fill="#38262b"/>';
   }
+
+  if(kind==='jonas') {
+    hair='#49382c';
+    skin='#b77e60';
+    coat='#455044';
+    extra='<path d="M61 76 Q100 48 139 76 L134 90 Q100 76 66 90Z" fill="#8d6b4a"/>';
+  }
+
+  if(kind==='edwin') {
+    hair='#77736b';
+    skin='#c79a7d';
+    coat='#252d35';
+    extra='<path d="M72 101 L100 124 L128 101" fill="none" stroke="#d4c9b6" stroke-width="4"/>';
+  }
+
+  return `<svg viewBox="0 0 200 230" role="img" aria-label="Portrait illustration">
+    <rect width="200" height="230" fill="#202b34"/>
+    <circle cx="100" cy="80" r="58" fill="#34424a"/>
+    <path d="M25 230 Q28 151 68 139 L100 160 L132 139 Q174 151 177 230" fill="${coat}"/>
+    <path d="M78 125 L100 159 L122 125" fill="#d2c4ae"/>
+    <rect x="84" y="112" width="32" height="38" rx="13" fill="${skin}"/>
+    <ellipse cx="100" cy="79" rx="39" ry="49" fill="${skin}"/>
+    <path d="M60 79 Q51 20 101 24 Q151 22 140 81 L130 57 Q100 42 69 62Z" fill="${hair}"/>
+    <circle cx="85" cy="82" r="3" fill="#242326"/>
+    <circle cx="115" cy="82" r="3" fill="#242326"/>
+    <path d="M91 103 Q100 108 109 102" fill="none" stroke="#744b42" stroke-width="2"/>
+    <path d="M61 91 Q51 83 58 72 M139 91 Q149 83 142 72" fill="none" stroke="${skin}" stroke-width="7"/>
+    ${extra}
+    <path d="M20 218 H180" stroke="#b99762" opacity=".45"/>
+  </svg>`;
 }
 
-function openQuestion(type, index) {
-  if (questionOpen) return;
-  questionOpen = true;
 
-  var item = floors[floorIndex][type][index];
-  var content = document.getElementById("content-area");
-  content.innerHTML = "";
+/* ROOM ART */
 
-  var card = document.createElement("div");
-  card.className = "card";
+function roomArt() {
+  return `<svg viewBox="0 0 900 300" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <linearGradient id="wall" x2="0" y2="1">
+        <stop stop-color="#46515a"/>
+        <stop offset="1" stop-color="#202a31"/>
+      </linearGradient>
+      <linearGradient id="window">
+        <stop stop-color="#182d3b"/>
+        <stop offset="1" stop-color="#6b8791"/>
+      </linearGradient>
+    </defs>
+    <rect width="900" height="300" fill="url(#wall)"/>
+    <path d="M0 0H900V20H0Z" fill="#8d7657"/>
+    <path d="M0 260H900V300H0Z" fill="#171b1e"/>
+    <path d="M0 260L450 210L900 260" fill="#293139"/>
+    <rect x="80" y="35" width="170" height="180" fill="#101920" stroke="#9d8866" stroke-width="10"/>
+    <rect x="92" y="47" width="146" height="156" fill="url(#window)"/>
+    <path d="M165 47V203 M92 125H238" stroke="#9d8866" stroke-width="7"/>
+    <path d="M92 203L238 47 M92 47L238 203" stroke="#8aa0a4" stroke-width="2" opacity=".35"/>
+    <rect x="650" y="60" width="170" height="155" fill="#172027" stroke="#927c5c" stroke-width="9"/>
+    <path d="M675 80H795V190H675Z" fill="#34434b"/>
+    <path d="M675 110H795 M735 80V190" stroke="#8d7657" stroke-width="5"/>
+    <path d="M0 258H900" stroke="#9b815d" stroke-width="4"/>
+    <circle cx="480" cy="105" r="43" fill="#c5a36b" opacity=".12"/>
+    <path d="M480 62V15 M480 148V195 M437 105H394 M523 105H566" stroke="#d0ae72" opacity=".25" stroke-width="3"/>
+    <path d="M380 260V180H510V260" fill="#182128" stroke="#816e54" stroke-width="5"/>
+    <rect x="410" y="195" width="70" height="60" fill="#27343d"/>
+    <path d="M0 286H900" stroke="#6f5a42" stroke-width="2"/>
+  </svg>`;
+}
 
-  var title = type === "clues" ? item[0] : item[0];
-  var icon = item[1];
-  var desc = item[2];
-  var quote = item[3];
 
-  card.innerHTML =
-    '<div class="icon-emoji">' + icon + '</div>' +
-    "<h3>" + title + "</h3>" +
-    "<p>" + desc + "</p>" +
-    '<div class="quote">"' + quote + '"</div>';
+/* GAME STATUS */
 
-  content.appendChild(card);
+function updateStats() {
+  $('evidenceCount').textContent=state.clues.length+' / 6';
+  $('interviewCount').textContent=state.interviews.length+' / 5';
+  $('mistakes').textContent=state.mistakes;
+}
 
-  var options = document.createElement("div");
-  options.className = "options-grid";
+function showView(which) {
+  if(!state.started && which!=='brief') return;
 
-  item[4].forEach(function(text, i) {
-    var btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "opt-btn";
-    btn.textContent = text;
-    btn.onclick = function() {
-      checkAnswer(i === item[5], type, index);
-    };
-    options.appendChild(btn);
+  state.view=which;
+
+  ['brief','explore','evidence'].forEach(k=>{
+    $('nav'+k[0].toUpperCase()+k.slice(1))
+      .classList.toggle('active',k===which);
   });
 
-  var back = document.createElement("button");
-  back.type = "button";
-  back.className = "opt-btn";
-  back.textContent = "← Back";
-  back.onclick = function() {
-    questionOpen = false;
-    renderPhase();
+  if(which==='brief') brief();
+  if(which==='explore') explore();
+  if(which==='evidence') evidence();
+}
+
+
+/* INTRODUCTION */
+
+function brief() {
+  $('view').innerHTML=`
+    <div class="eyebrow">Case file · BW-031 · October 31st, 9:17 PM</div>
+
+    <h1>Murder at<br>Blackwood Manor</h1>
+
+    <p class="lead">
+      Lord Arthur Blackwood has been found unconscious in his locked study.
+      The doctor has confirmed that he was poisoned. The storm has cut the
+      telephone line, and the police cannot reach the manor until morning.
+    </p>
+
+    <div class="scene">
+      ${roomArt()}
+      <div class="scene-caption">Blackwood Manor · Main hall · Storm warning in effect</div>
+    </div>
+
+    <div class="paper">
+      <span class="stamp">CONFIDENTIAL · POLICE REPORT</span>
+      <h3>What happened tonight?</h3>
+
+      <p>
+        At 9:10 PM, housekeeper Edith Vale found Lord Blackwood on the floor
+        of his study. The door was locked, but the window was slightly open.
+        Five people were inside the manor: the housekeeper, the family doctor,
+        Lord Blackwood’s niece, the gardener, and the butler.
+      </p>
+
+      <p>
+        Everyone claims to have been somewhere else when the lights went out
+        at approximately 8:55 PM. Their statements do not fully agree.
+        Your task is to inspect the manor, question the witnesses, compare
+        their stories, and identify the person whose timeline cannot be true.
+      </p>
+    </div>
+
+    <div class="notice">
+      <b>YOUR MISSION</b><br>
+      Collect six pieces of evidence and interview all five witnesses.
+      Pay attention to Past Simple, Past Continuous, Past Perfect,
+      Present Perfect, Present Perfect Continuous and Future Perfect.
+      A tense can reveal <i>when</i> something happened.
+    </div>
+
+    <div class="actions">
+      <button class="btn" onclick="begin()">Open the investigation →</button>
+      <button class="btn secondary" onclick="toggleSound()">Enable atmospheric sound</button>
+    </div>
+  `;
+}
+
+
+/* RANDOMIZE ANSWERS */
+
+function shuffleOptions(list) {
+  for(let i=list.length-1;i>0;i--) {
+    const j=Math.floor(Math.random()*(i+1));
+    [list[i],list[j]]=[list[j],list[i]];
+  }
+}
+
+function randomizeAllQuestions() {
+  [...clues,...Object.values(interviews)].forEach(item=>{
+    const correctAnswer=item.opts[item.correct];
+
+    shuffleOptions(item.opts);
+
+    item.correct=item.opts.indexOf(correctAnswer);
+  });
+}
+
+
+/* START GAME */
+
+function begin() {
+  if(state.started) return;
+
+  randomizeAllQuestions();
+
+  state.started=true;
+  state.seconds=0;
+
+  state.timer=setInterval(()=>{
+    state.seconds++;
+
+    $('timer').textContent=
+      String(Math.floor(state.seconds/60)).padStart(2,'0')+':'+
+      String(state.seconds%60).padStart(2,'0');
+
+  },1000);
+
+  $('navExplore').disabled=false;
+  $('navEvidence').disabled=false;
+
+  playTone(440,.12);
+  showView('explore');
+}
+
+
+/* EXPLORATION */
+
+function explore() {
+  $('view').innerHTML=`
+    <div class="eyebrow">Exploration · Choose where to investigate</div>
+
+    <h2>The manor</h2>
+
+    <p class="lead">
+      The house is quiet except for the storm. You can inspect rooms
+      and question people in any order. Some details will only make
+      sense when you compare them.
+    </p>
+
+    <div class="scene">
+      ${roomArt()}
+      <div class="scene-caption">Ground floor · Blackwood Manor</div>
+    </div>
+
+    <h3>Search a location</h3>
+
+    <div class="grid">
+      ${clues.map(c=>`
+        <button class="tile" onclick="openClue('${c.id}')"
+          ${state.clues.includes(c.id)?'disabled':''}>
+          <div class="tile-art">${artFor(c.id)}</div>
+          <div class="tile-copy">
+            <strong>${c.title}</strong>
+            <small>${c.place}</small>
+            <span class="tag">
+              ${state.clues.includes(c.id)?'Evidence collected':'Inspect location'}
+            </span>
+          </div>
+        </button>
+      `).join('')}
+    </div>
+
+    <div class="rule"></div>
+
+    <h3>Question a witness</h3>
+    <p class="lead">Select a person to enter the interview room.</p>
+
+    <div class="grid">
+      ${suspects.map(s=>`
+        <button class="tile" onclick="openInterview('${s.id}')"
+          ${state.interviews.includes(s.id)?'disabled':''}>
+          <div class="tile-art">${portrait(s.svg)}</div>
+          <div class="tile-copy">
+            <strong>${s.name}</strong>
+            <small>${s.role}</small>
+            <span class="tag">
+              ${state.interviews.includes(s.id)?'Interview complete':'Request interview'}
+            </span>
+          </div>
+        </button>
+      `).join('')}
+    </div>
+
+    <div class="actions">
+      <button class="btn secondary" onclick="showView('evidence')">
+        Review evidence board →
+      </button>
+    </div>
+  `;
+}
+
+
+/* CLUE ILLUSTRATIONS */
+
+function artFor(id) {
+  let shapes={
+    clock:'<circle cx="100" cy="58" r="39" fill="#d5c39d" stroke="#493e32" stroke-width="7"/><path d="M100 28V59L124 75" stroke="#443d35" stroke-width="5" fill="none"/><path d="M65 105H135L145 125H55Z" fill="#574632"/>',
+
+    mud:'<path d="M55 40Q90 25 102 48L91 91Q73 110 55 88Z M125 55Q157 43 165 67L147 106Q125 112 117 89Z" fill="#94775a"/><path d="M60 53L91 65 M130 67L158 79" stroke="#d0b18a" stroke-width="4"/>',
+
+    letter:'<path d="M45 25H155V125H45Z" fill="#e5d9bb"/><path d="M58 48H140 M58 64H130 M58 80H137 M58 96H112" stroke="#766b57" stroke-width="3"/><path d="M45 25L100 72L155 25" fill="none" stroke="#a58e6a" stroke-width="3"/>',
+
+    medicine:'<path d="M80 25H120V45L135 58V122Q135 132 125 132H75Q65 132 65 122V58L80 45Z" fill="#7b9b91" stroke="#d3d4bf" stroke-width="4"/><rect x="75" y="72" width="50" height="30" fill="#e4d9bd"/><path d="M84 87H116" stroke="#7b5046" stroke-width="4"/>',
+
+    key:'<circle cx="73" cy="70" r="25" fill="none" stroke="#c6a76d" stroke-width="11"/><path d="M95 70H157V85H140V100H125V85H95" fill="none" stroke="#c6a76d" stroke-width="10"/>',
+
+    ledger:'<path d="M50 27H150V128H50Z" fill="#66513a" stroke="#c4a876" stroke-width="5"/><path d="M67 45H132 M67 62H132 M67 79H125 M67 96H132" stroke="#d9c8a6" stroke-width="3"/><path d="M100 27V128" stroke="#c4a876" stroke-width="3"/>'
   };
-  options.appendChild(back);
 
-  content.appendChild(options);
+  return `<svg viewBox="0 0 200 145">
+    <rect width="200" height="145" fill="#26333c"/>
+    ${shapes[id]}
+  </svg>`;
 }
 
-function checkAnswer(correct, type, index) {
-  if (!correct) {
-    errors++;
-    document.getElementById("errors-display").textContent = errors;
 
-    var container = document.getElementById("game-container");
-    container.style.borderColor = "#ff4d4d";
-    setTimeout(function() {
-      container.style.borderColor = "#ff7700";
-    }, 350);
+/* CLUE INVESTIGATION */
+
+function openClue(id) {
+  let c=clues.find(x=>x.id===id);
+
+  $('view').innerHTML=`
+    <div class="eyebrow">Evidence collection · ${c.place}</div>
+
+    <h2>${c.title}</h2>
+
+    <div class="scene">
+      ${roomArt()}
+      <div class="scene-caption">${c.place} · Evidence photograph</div>
+    </div>
+
+    <p class="lead">${c.desc}</p>
+
+    <div class="notice">
+      <b>FORENSIC NOTE · ${c.type.toUpperCase()}</b><br>
+      ${c.fact}
+    </div>
+
+    <div class="rule"></div>
+
+    <div class="eyebrow">Detective's language test</div>
+    <p class="question">${c.q}</p>
+
+    <div class="options">
+      ${c.opts.map((o,i)=>`
+        <button class="option" onclick="answerClue('${id}',${i})">
+          ${String.fromCharCode(65+i)}. ${o}
+        </button>
+      `).join('')}
+    </div>
+
+    <div id="feedback"></div>
+
+    <div class="actions">
+      <button class="btn secondary" onclick="showView('explore')">
+        ← Return to manor
+      </button>
+    </div>
+  `;
+}
+
+
+function answerClue(id,i) {
+  let c=clues.find(x=>x.id===id);
+
+  if(i!==c.correct) {
+    wrong('Not quite. Re-read the time clue and think about whether the action was completed, in progress, or continued over a period.');
     return;
   }
 
-  if (type === "final") {
-    completed++;
-    document.getElementById("progress-display").textContent = completed + "/19";
-    endGame();
+  if(!state.clues.includes(id)) {
+    state.clues.push(id);
+    updateStats();
+  }
+
+  $('feedback').innerHTML=`
+    <div class="feedback good">
+      <b>Evidence recorded.</b> ${c.why}
+      <br><br>
+      <b>What you discovered:</b> ${c.fact}
+    </div>
+    <button class="btn" onclick="showView('explore')">
+      Continue investigating
+    </button>
+  `;
+
+  document.querySelectorAll('.option').forEach(b=>b.disabled=true);
+  playTone(660,.16);
+}
+
+
+/* INTERVIEWS */
+
+function openInterview(id) {
+  let s=suspects.find(x=>x.id===id);
+  let d=interviews[id];
+
+  $('view').innerHTML=`
+    <div class="eyebrow">Interview room · Witness statement</div>
+
+    <h2>${s.name}</h2>
+
+    <div class="person">
+      <div class="portrait">${portrait(s.svg)}</div>
+
+      <div>
+        <div class="person-meta">${s.role}</div>
+        <p>${s.desc}</p>
+        <p>${s.look}</p>
+      </div>
+    </div>
+
+    <div class="dialogue">
+      <span class="speaker">${s.name.toUpperCase()} · INITIAL STATEMENT</span>
+      “${s.line}”
+    </div>
+
+    <p class="lead">${d.prompt}</p>
+
+    <div class="rule"></div>
+
+    <div class="eyebrow">Choose the grammatically correct question / response</div>
+    <p class="question">${d.q}</p>
+
+    <div class="options">
+      ${d.opts.map((o,i)=>`
+        <button class="option" onclick="answerInterview('${id}',${i})">
+          ${String.fromCharCode(65+i)}. ${o}
+        </button>
+      `).join('')}
+    </div>
+
+    <div id="feedback"></div>
+
+    <div class="actions">
+      <button class="btn secondary" onclick="showView('explore')">
+        ← Back to manor
+      </button>
+    </div>
+  `;
+}
+
+
+function answerInterview(id,i) {
+  let d=interviews[id];
+
+  if(i!==d.correct) {
+    wrong('That form does not fit the time reference. Check the auxiliary verb and the verb form.');
     return;
   }
 
-  var list = type === "clues" ? doneClues : doneSuspects;
-
-  if (list.indexOf(index) === -1) {
-    list.push(index);
-    completed++;
+  if(!state.interviews.includes(id)) {
+    state.interviews.push(id);
+    updateStats();
   }
 
-  document.getElementById("progress-display").textContent = completed + "/19";
-  questionOpen = false;
-  renderPhase();
+  $('feedback').innerHTML=`
+    <div class="feedback good">
+      <b>Interview note saved.</b> ${d.why}
+      <br><br>
+      <b>New information:</b> ${d.extra}
+    </div>
+    <button class="btn" onclick="showView('explore')">
+      Continue interviews
+    </button>
+  `;
+
+  document.querySelectorAll('.option').forEach(b=>b.disabled=true);
+  playTone(660,.16);
 }
 
-function endGame() {
-  stopTimer();
 
-  document.getElementById("final-time").textContent =
-    document.getElementById("timer-display").textContent;
-  document.getElementById("final-errors").textContent = errors;
-  document.getElementById("win-screen").style.display = "flex";
+/* WRONG ANSWERS */
+
+function wrong(msg) {
+  state.mistakes++;
+  updateStats();
+
+  $('feedback').innerHTML=`
+    <div class="feedback bad">
+      <b>That answer doesn't fit.</b><br>
+      ${msg}
+      <br>
+      <small>
+        Try again. You can review the statement;
+        mistakes do not end the investigation.
+      </small>
+    </div>
+  `;
+
+  playTone(150,.18);
 }
 
-/* Catch runtime errors and show them on screen. */
-window.onerror = function(message, source, line) {
-  showError(message + " (line " + line + ")");
-  return false;
+
+/* EVIDENCE BOARD */
+
+function evidence() {
+  let all=state.clues.length===6 && state.interviews.length===5;
+
+  $('view').innerHTML=`
+    <div class="eyebrow">Detective's desk · Case BW-031</div>
+
+    <h2>Evidence board</h2>
+
+    <p class="lead">
+      Put the statements beside the physical evidence.
+      The culprit’s story contains a contradiction about where
+      he was after the study was locked.
+    </p>
+
+    <div class="paper">
+      <span class="stamp">WORKING THEORY</span>
+      <h3>What the timeline tells us</h3>
+
+      <p>
+        • The study was supposedly locked at 8:30.<br>
+        • The blackout began at 8:55.<br>
+        • Wet footprints lead from the private staircase to the study.<br>
+        • The master key is missing.<br>
+        • Someone claims to have remained in the dining room,
+        but the evidence places that person near the study.
+      </p>
+    </div>
+
+    <h3>Collected evidence (${state.clues.length}/6)</h3>
+
+    ${state.clues.length
+      ? state.clues.map(id=>{
+          let c=clues.find(x=>x.id===id);
+          return `
+            <div class="clue-row">
+              <span class="clue-mark">▣</span>
+              <div>
+                <strong>${c.title}</strong>
+                <small>${c.fact}</small>
+              </div>
+            </div>
+          `;
+        }).join('')
+      : '<p class="lead">No evidence collected yet. Return to the manor and inspect the rooms.</p>'
+    }
+
+    <div class="rule"></div>
+
+    <h3>Interview records (${state.interviews.length}/5)</h3>
+
+    ${state.interviews.length
+      ? state.interviews.map(id=>{
+          let s=suspects.find(x=>x.id===id);
+          return `
+            <div class="clue-row">
+              <span class="clue-mark">◉</span>
+              <div>
+                <strong>${s.name} · ${s.role}</strong>
+                <small>${interviews[id].extra}</small>
+              </div>
+            </div>
+          `;
+        }).join('')
+      : '<p class="lead">No interviews completed yet.</p>'
+    }
+
+    <div class="notice">
+      ${all
+        ? '<b>All evidence collected.</b> You have enough information to make an accusation. Read the statements again before deciding.'
+        : 'Keep investigating. The accusation will unlock when you have collected all six clues and interviewed all five witnesses.'
+      }
+    </div>
+
+    <div class="actions">
+      <button class="btn secondary" onclick="showView('explore')">
+        ← Return to manor
+      </button>
+
+      <button class="btn" onclick="accuse()" ${all?'':'disabled'}>
+        Make final accusation →
+      </button>
+    </div>
+  `;
+}
+
+
+/* FINAL ACCUSATION */
+
+function accuse() {
+  let complete=state.clues.length===6 && state.interviews.length===5;
+  if(!complete) return;
+
+  $('view').innerHTML=`
+    <div class="eyebrow">Final decision · Police report</div>
+
+    <h2>Who poisoned Lord Blackwood?</h2>
+
+    <p class="lead">
+      You have one chance to present your conclusion.
+      Choose the suspect whose statement is contradicted by
+      the timeline and the evidence.
+    </p>
+
+    <div class="scene">
+      ${roomArt()}
+      <div class="scene-caption">The study · 9:17 PM</div>
+    </div>
+
+    <div class="options">
+      ${suspects.map(s=>`
+        <button class="option" onclick="chooseCulprit('${s.id}')">
+          ${s.name} — ${s.role}
+        </button>
+      `).join('')}
+    </div>
+
+    <div id="feedback"></div>
+
+    <div class="rule"></div>
+
+    <p class="lead">
+      Before you accuse anyone, consider this statement:
+      “I had locked the study at 8:30. After that, I was polishing
+      silver in the dining room.” The Past Perfect places the
+      locking before another past event. The Past Continuous
+      describes what was supposedly happening afterwards.
+      Does the physical evidence support that timeline?
+    </p>
+  `;
+}
+
+
+/* VICTORY SCREEN */
+
+function chooseCulprit(id) {
+  if(id!=='edwin') {
+    state.mistakes++;
+    updateStats();
+
+    $('feedback').innerHTML=`
+      <div class="feedback bad">
+        <b>Not enough evidence to arrest this person.</b><br>
+        Your accusation does not explain the missing master key
+        and the footprints near the study.
+        Reconsider the timeline. You may choose again,
+        but the mistake is recorded.
+      </div>
+    `;
+
+    playTone(150,.2);
+    return;
+  }
+
+  clearInterval(state.timer);
+
+  let finalTime=$('timer').textContent;
+
+  stopMysteryMusic();
+
+  $('view').innerHTML=`
+    <div class="eyebrow">Case closed · BW-031 · Investigation complete</div>
+
+    <h1>Case solved.<br>Edwin Shaw.</h1>
+
+    <div class="scene">
+      ${roomArt()}
+      <div class="scene-caption">
+        Blackwood Manor · The truth has come to light
+      </div>
+    </div>
+
+    <div class="person">
+      <div class="portrait">${portrait('edwin')}</div>
+
+      <div>
+        <div class="person-meta">Culprit · Arrested</div>
+
+        <h3>The butler was responsible.</h3>
+
+        <p>
+          Edwin had taken the master key after dinner.
+          During the blackout, he returned to the study,
+          poisoned Lord Blackwood and staged the locked-room scene.
+        </p>
+
+        <p>
+          He claimed that he had locked the study at 8:30
+          and had spent the rest of the evening polishing silver
+          in the dining room.
+        </p>
+
+        <p>
+          But the missing key and the wet footprints contradicted
+          his story. He had returned to the study after claiming
+          he had left it.
+        </p>
+      </div>
+    </div>
+
+    <div class="notice">
+      <b>Excellent detective work!</b><br>
+      You compared the witnesses' statements with the physical
+      evidence and used English tenses to reconstruct the timeline.
+      The grammar helped you discover what really happened.
+    </div>
+
+    <div class="paper">
+      <span class="stamp">OFFICIAL INVESTIGATION RECORD</span>
+      <h3>Your detective report</h3>
+
+      <p>
+        Evidence collected: ${state.clues.length}/6<br>
+        Witnesses interviewed: ${state.interviews.length}/5<br>
+        Mistakes: ${state.mistakes}<br>
+        Time: ${finalTime}
+      </p>
+    </div>
+
+    <div class="notice">
+      <h3>YOUR TASK IS NOT FINISHED!</h3>
+
+      <p>
+        Take a screenshot of this screen. Make sure your
+        investigation time and number of mistakes are visible.
+      </p>
+
+      <p>
+        Upload the screenshot to <b>Google Classroom</b>
+        to receive credit for completing the activity.
+      </p>
+
+      <p>
+        Congratulations, Detective. Case BW-031 is officially closed.
+      </p>
+    </div>
+
+    <button class="btn" onclick="location.reload()">
+      Start a new investigation
+    </button>
+  `;
+
+  playTone(740,.25);
+  setTimeout(()=>playTone(880,.3),180);
+}
+
+
+/* AUDIO: SUSPENSE MUSIC AND SOUND EFFECTS */
+
+function ensureAudio() {
+  if(!state.audio) {
+    let C=window.AudioContext || window.webkitAudioContext;
+    if(C) state.audio=new C();
+  }
+
+  if(state.audio && state.audio.state==='suspended') {
+    state.audio.resume();
+  }
+}
+
+function playTone(freq,dur) {
+  if(!state.sound) return;
+
+  ensureAudio();
+  if(!state.audio) return;
+
+  let o=state.audio.createOscillator();
+  let g=state.audio.createGain();
+
+  o.frequency.value=freq;
+  o.type='triangle';
+
+  g.gain.setValueAtTime(.05,state.audio.currentTime);
+  g.gain.exponentialRampToValueAtTime(
+    .001,state.audio.currentTime+dur
+  );
+
+  o.connect(g);
+  g.connect(state.audio.destination);
+
+  o.start();
+  o.stop(state.audio.currentTime+dur);
+}
+
+function stopMysteryMusic() {
+  if(state.musicInterval) {
+    clearInterval(state.musicInterval);
+    state.musicInterval=null;
+  }
+
+  state.musicNodes.forEach(node=>{
+    try { node.stop(); } catch(e) {}
+  });
+
+  state.musicNodes=[];
+}
+
+function startMysteryMusic() {
+  if(!state.sound || !state.audio) return;
+
+  stopMysteryMusic();
+
+  const ctx=state.audio;
+
+  // Deep atmospheric bass
+  let bass=ctx.createOscillator();
+  let bassGain=ctx.createGain();
+
+  bass.type='sine';
+  bass.frequency.value=55;
+  bassGain.gain.value=.025;
+
+  bass.connect(bassGain);
+  bassGain.connect(ctx.destination);
+  bass.start();
+
+  state.musicNodes.push(bass);
+
+  // Slow minor-key melody
+  const notes=[220,261.63,196,246.94,174.61,220];
+  let noteIndex=0;
+
+  function playMysteryNote() {
+    if(!state.sound || !state.audio) return;
+
+    let osc=ctx.createOscillator();
+    let gain=ctx.createGain();
+
+    osc.type='triangle';
+    osc.frequency.value=notes[noteIndex%notes.length];
+
+    gain.gain.setValueAtTime(.0001,ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(
+      .018,ctx.currentTime+.8
+    );
+    gain.gain.exponentialRampToValueAtTime(
+      .0001,ctx.currentTime+3.5
+    );
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+
+    osc.start();
+    osc.stop(ctx.currentTime+3.6);
+
+    noteIndex++;
+  }
+
+  playMysteryNote();
+
+  state.musicInterval=setInterval(playMysteryNote,2600);
+}
+
+function toggleSound() {
+  state.sound=!state.sound;
+
+  $('soundBtn').textContent='Sound: '+(state.sound?'On':'Off');
+
+  if(state.sound) {
+    ensureAudio();
+    startMysteryMusic();
+  } else {
+    stopMysteryMusic();
+  }
+}
+
+$('soundBtn').addEventListener('click',toggleSound);
+
+
+/* CLICKABLE ENGLISH-SPANISH VOCABULARY */
+
+const dictionary = {
+  murder:'asesinato',
+  manor:'mansión',
+  detective:'detective',
+  investigation:'investigación',
+  evidence:'evidencia',
+  witness:'testigo',
+  witnesses:'testigos',
+  suspect:'sospechoso',
+  suspects:'sospechosos',
+  culprit:'culpable',
+  statement:'declaración',
+  timeline:'línea de tiempo',
+  storm:'tormenta',
+  locked:'cerrado con llave',
+  room:'habitación',
+  unconscious:'inconsciente',
+  poisoned:'envenenado',
+  poison:'veneno',
+  physician:'médico',
+  housekeeper:'ama de llaves',
+  gardener:'jardinero',
+  butler:'mayordomo',
+  niece:'sobrina',
+  study:'despacho',
+  footprints:'huellas',
+  corridor:'pasillo',
+  staircase:'escalera',
+  blackout:'apagón',
+  key:'llave',
+  missing:'desaparecido',
+  letter:'carta',
+  account:'cuenta',
+  book:'libro',
+  clock:'reloj',
+  stopped:'detenido',
+  report:'informe',
+  collected:'recolectado',
+  interview:'entrevista',
+  interviews:'entrevistas',
+  accusation:'acusación',
+  arrest:'arresto',
+  arrested:'arrestado',
+  return:'regresar',
+  returned:'regresó',
+  enter:'entrar',
+  entered:'entró',
+  heard:'escuchó',
+  running:'corriendo',
+  outside:'afuera',
+  inside:'adentro',
+  before:'antes',
+  after:'después',
+  during:'durante',
+  while:'mientras',
+  already:'ya',
+  carefully:'cuidadosamente',
+  quietly:'silenciosamente',
+  explain:'explicar',
+  choose:'elegir',
+  answer:'respuesta',
+  correct:'correcto',
+  incorrect:'incorrecto',
+  continue:'continuar',
+  collect:'recolectar',
+  search:'buscar',
+  inspect:'examinar',
+  question:'pregunta',
+  identify:'identificar',
+  person:'persona',
+  someone:'alguien',
+  everyone:'todos',
+  nobody:'nadie',
+  evening:'noche',
+  morning:'mañana',
+  dinner:'cena',
+  lights:'luces',
+  telephone:'teléfono',
+  line:'línea',
+  window:'ventana',
+  door:'puerta',
+  floor:'piso',
+  silver:'plata',
+  medicine:'medicina',
+  bottle:'botella',
+  recently:'recientemente',
+  repeatedly:'repetidamente',
+  hours:'horas',
+  completed:'completado',
+  progress:'progreso',
+  duration:'duración',
+  experience:'experiencia',
+  finished:'terminado',
+  time:'tiempo',
+  action:'acción',
+  stormy:'tormentoso',
+  task:'tarea',
+  clues:'pistas',
+  clue:'pista',
+  family:'familia',
+  doctor:'médico',
+  entrance:'entrada',
+  entrance:'entrada',
+  upstairs:'arriba',
+  downstairs:'abajo',
+  dining:'comedor',
+  kitchen:'cocina',
+  library:'biblioteca',
+  garden:'jardín',
+  police:'policía',
+  police report:'informe policial',
+  training:'entrenamiento',
+  simulation:'simulación',
+  careful:'cuidadoso',
+  true:'verdadero',
+  false:'falso',
+  strong:'fuerte',
+  stronger:'más fuerte',
+  found:'encontrado',
+  claims:'afirma',
+  agree:'estar de acuerdo',
+  agree:'coincidir',
+  compare:'comparar',
+  discover:'descubrir',
+  discovered:'descubrió',
+  important:'importante',
+  different:'diferente',
+  finished:'terminado',
+  hidden:'oculto',
+  hidden:'escondido',
+  torn:'rasgado',
+  wet:'mojado',
+  dry:'seco',
+  recently:'recientemente',
+  prepared:'preparado',
+  repeated:'repetido',
+  person:'persona',
+  figure:'figura',
+  side:'lado',
+  door:'puerta',
+  key:'llave',
+  silverware:'cubiertos',
+  pulse:'pulso',
+  greenhouse:'invernadero',
+  alarm:'alarma',
+  uncle:'tío',
+  figures:'cifras',
+  handwriting:'caligrafía',
+  matches:'coincide',
+  arrest:'arrestar',
+  arresting:'arrestando',
+  completed:'completado',
+  earlier:'anterior',
+  later:'posterior',
+  record:'registro',
+  official:'oficial',
+  congratulations:'felicitaciones',
+  excellent:'excelente',
+  mistake:'error',
+  mistakes:'errores',
+  summary:'resumen',
+  continue:'continuar',
+  investigation:'investigación',
+  atmospheric:'ambiental',
+  sound:'sonido',
+  enable:'activar',
+  disable:'desactivar',
+  storm:'tormenta',
+  cold:'frío',
+  case:'caso',
+  closed:'cerrado',
+  blackwood:'Blackwood'
 };
 
-/* Confirm that the JavaScript has loaded. */
-document.getElementById("start-status").textContent = "Ready to investigate!";
+let translationBubble=null;
+
+function createTranslationBubble() {
+  if(translationBubble) return;
+
+  translationBubble=document.createElement('div');
+  translationBubble.id='translationBubble';
+
+  translationBubble.style.cssText=`
+    position:fixed;
+    z-index:9999;
+    display:none;
+    max-width:240px;
+    background:#e8dfca;
+    color:#171a1d;
+    border:1px solid #d6ad69;
+    padding:10px 14px;
+    box-shadow:0 5px 25px #000b;
+    font-family:'Source Sans 3',sans-serif;
+    font-size:14px;
+    line-height:1.4;
+    pointer-events:none;
+  `;
+
+  document.body.appendChild(translationBubble);
+}
+
+function decorateWords(root) {
+  if(!root) return;
+
+  const walker=document.createTreeWalker(
+    root,
+    NodeFilter.SHOW_TEXT
+  );
+
+  const textNodes=[];
+
+  while(walker.nextNode()) {
+    const node=walker.currentNode;
+    const parent=node.parentElement;
+
+    if(!parent) continue;
+
+    if(parent.closest(
+      'button,.option,script,style,textarea,input,.word-hit'
+    )) continue;
+
+    if(!node.textContent.trim()) continue;
+    if(!/[a-zA-Z]/.test(node.textContent)) continue;
+
+    textNodes.push(node);
+  }
+
+  textNodes.forEach(node=>{
+    const fragment=document.createDocumentFragment();
+
+    const parts=node.textContent.split(
+      /([a-zA-Z]+(?:'[a-zA-Z]+)?)/g
+    );
+
+    parts.forEach(part=>{
+      if(/^[a-zA-Z]+(?:'[a-zA-Z]+)?$/.test(part)) {
+        const span=document.createElement('span');
+
+        span.className='word-hit';
+        span.textContent=part;
+        span.dataset.word=part.toLowerCase();
+
+        fragment.appendChild(span);
+      } else {
+        fragment.appendChild(document.createTextNode(part));
+      }
+    });
+
+    node.parentNode.replaceChild(fragment,node);
+  });
+}
+
+createTranslationBubble();
+
+const translationStyle=document.createElement('style');
+
+translationStyle.textContent=`
+  .word-hit {
+    cursor:help;
+    border-bottom:1px dotted #d6ad69;
+  }
+
+  .word-hit:hover {
+    color:#e6c58c;
+    background:#ffffff0b;
+  }
+`;
+
+document.head.appendChild(translationStyle);
+
+document.addEventListener('click',function(event) {
+  const word=event.target.closest('.word-hit');
+
+  if(!word) {
+    translationBubble.style.display='none';
+    return;
+  }
+
+  const original=word.dataset.word;
+  const translation=dictionary[original];
+
+  translationBubble.innerHTML=translation
+    ? `<b>${word.textContent}</b><br>${translation}`
+    : `<b>${word.textContent}</b><br>Translation not available yet.`;
+
+  translationBubble.style.display='block';
+
+  let left=event.clientX+10;
+  let top=event.clientY+12;
+
+  if(left+250>window.innerWidth) {
+    left=window.innerWidth-255;
+  }
+
+  if(top+90>window.innerHeight) {
+    top=event.clientY-90;
+  }
+
+  translationBubble.style.left=Math.max(5,left)+'px';
+  translationBubble.style.top=Math.max(5,top)+'px';
+});
+
+const translationObserver=new MutationObserver(()=>{
+  const view=$('view');
+  if(view) decorateWords(view);
+});
+
+translationObserver.observe($('view'),{
+  childList:true,
+  subtree:true
+});
+
+decorateWords($('view'));
+
+
+/* INITIAL SCREEN */
+
+brief();
+
 </script>
 </body>
 </html>
